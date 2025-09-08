@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieShield - Spoiler Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .loading {
+            display: none;
+        }
+        .loading.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">MovieShield</h1>
+            <p class="text-gray-600">Advanced Spoiler Detection System</p>
+        </header>
+
+        <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6">
+            <div class="mb-6">
+                <label for="text-input" class="block text-gray-700 text-sm font-bold mb-2">
+                    Enter text to check for spoilers:
+                </label>
+                <textarea
+                    id="text-input"
+                    class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    rows="4"
+                    placeholder="Type or paste your text here..."
+                ></textarea>
+            </div>
+
+            <button
+                id="check-button"
+                class="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-200"
+            >
+                Check for Spoilers
+            </button>
+
+            <div class="loading mt-6 text-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
+                <p class="text-gray-600 mt-2">Analyzing text...</p>
+            </div>
+
+            <div id="result" class="mt-6 hidden">
+                <div class="border-t pt-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">Analysis Result</h2>
+                        <span id="spoiler-status" class="px-3 py-1 rounded-full text-sm font-semibold"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-sm font-semibold text-gray-600 mb-1">Confidence</h3>
+                            <p id="confidence" class="text-lg font-bold text-gray-800"></p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-sm font-semibold text-gray-600 mb-1">Spoiler Type</h3>
+                            <p id="spoiler-type" class="text-lg font-bold text-gray-800"></p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-sm font-semibold text-gray-600 mb-1">Severity Score</h3>
+                            <p id="severity" class="text-lg font-bold text-gray-800"></p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h3 class="text-sm font-semibold text-gray-600 mb-1">Emotional Intensity</h3>
+                            <p id="emotional-intensity" class="text-lg font-bold text-gray-800"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-1">Detected Entities</h3>
+                        <p id="entities" class="text-gray-800"></p>
+                    </div>
+
+                    <div class="mt-4">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-1">Timeline Position</h3>
+                        <p id="timeline" class="text-gray-800"></p>
+                    </div>
+
+                    <div class="mt-4">
+                        <h3 class="text-sm font-semibold text-gray-600 mb-1">Explanation</h3>
+                        <p id="explanation" class="text-gray-800"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('check-button').addEventListener('click', async () => {
+            const text = document.getElementById('text-input').value.trim();
+            if (!text) {
+                alert('Please enter some text to analyze');
+                return;
+            }
+
+            // Show loading state
+            document.querySelector('.loading').classList.add('active');
+            document.getElementById('result').classList.add('hidden');
+
+            try {
+                const response = await fetch('/check_spoiler', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text }),
+                });
+
+                const data = await response.json();
+
+                // Update UI with results
+                document.getElementById('spoiler-status').textContent = data.is_spoiler ? '🚨 SPOILER' : '✅ SAFE';
+                document.getElementById('spoiler-status').className = 
+                    `px-3 py-1 rounded-full text-sm font-semibold ${
+                        data.is_spoiler ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'
+                    }`;
+                
+                document.getElementById('confidence').textContent = `${(data.confidence * 100).toFixed(1)}%`;
+                document.getElementById('spoiler-type').textContent = data.spoiler_type;
+                document.getElementById('severity').textContent = data.severity_score.toFixed(2);
+                document.getElementById('emotional-intensity').textContent = data.emotional_intensity.toFixed(2);
+                document.getElementById('entities').textContent = data.detected_entities.join(', ') || 'None detected';
+                document.getElementById('timeline').textContent = data.temporal_position || 'Not specified';
+                document.getElementById('explanation').textContent = data.explanation;
+
+                // Show results
+                document.getElementById('result').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while analyzing the text');
+            } finally {
+                document.querySelector('.loading').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html> 

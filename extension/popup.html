@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MovieShield</title>
+    <style>
+        body {
+            width: 300px;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .active {
+            background-color: #e6ffe6;
+            color: #006600;
+        }
+        .inactive {
+            background-color: #ffe6e6;
+            color: #660000;
+        }
+        .settings {
+            margin-top: 15px;
+        }
+        .setting-item {
+            margin-bottom: 10px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        select, input {
+            width: 100%;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+        button {
+            width: 100%;
+            padding: 8px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>MovieShield</h2>
+        <p>Spoiler Detection System</p>
+    </div>
+
+    <div id="status" class="status">
+        Checking page...
+    </div>
+
+    <div class="settings">
+        <div class="setting-item">
+            <label for="sensitivity">Spoiler Detection Sensitivity:</label>
+            <select id="sensitivity">
+                <option value="high">High</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <label for="action">When spoiler detected:</label>
+            <select id="action">
+                <option value="highlight">Highlight text</option>
+                <option value="blur">Blur text</option>
+                <option value="hide">Hide text</option>
+            </select>
+        </div>
+
+        <div class="setting-item">
+            <label>
+                <input type="checkbox" id="notify" checked>
+                Show notification
+            </label>
+        </div>
+
+        <button id="scanButton">Scan Current Page</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html> 
